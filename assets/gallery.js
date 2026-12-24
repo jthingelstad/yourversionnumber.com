@@ -22,8 +22,11 @@ const themes = THEMES.filter((t) => t.home === FACE);
 // ceiling into HTML. Match the two front doors and derive today's local date.
 date.max = localDate();
 
+// The date field's value goes into a link and a preview's address: only a
+// date goes, and as a query value, whatever the field was made to hold.
 function urlFor(theme) {
-  return `${APP}?theme=${theme}&${KEY}=${date.value}`;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date.value) ? date.value : '';
+  return `${APP}?${new URLSearchParams({ theme, [KEY]: day })}`;
 }
 
 for (const theme of themes) {

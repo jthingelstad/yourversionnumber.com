@@ -102,6 +102,8 @@ function writeURL() {
 }
 
 function applyTheme(theme) {
+  // Only a theme from the manifest names a stylesheet, whoever calls this.
+  if (!THEME_NAMES.includes(theme)) return;
   document.getElementById('theme-css').href = `/assets/themes/${theme}.css?v=2`;
   document.documentElement.dataset.theme = theme;
 }
