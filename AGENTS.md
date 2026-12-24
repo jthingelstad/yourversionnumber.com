@@ -386,7 +386,8 @@ reach for build tooling to automate this.
 
 Every AWS piece of the site is in one CloudFormation stack,
 `yourversionnumber-site`, from `infra/site.yaml`: the bucket and its policy,
-the origin access control, the `yvn-index-rewrite` function, the CloudFront
+the origin access control, the `yvn-index-rewrite` function (which also sends
+`www.` to the bare name with a 301, path and query kept), the CloudFront
 distribution and its response headers (HSTS, `nosniff` and a referrer policy;
 no frame rule or CSP, since the gallery frames the editions and the pages
 carry an inline shim), the access log (group, source, destination, delivery) and the
