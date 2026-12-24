@@ -285,7 +285,7 @@ The work face does not offer it: Release Notes counts birthdays.
 npx live-server
 ```
 
-Opens at `http://localhost:8080/`. Visit `/birthday/` for the birthday edition and `/work/edition/` for the work edition; `/` and `/work/` are the two front doors. There is no test suite. Verify changes by opening the page in a browser and walking the relevant flows.
+Opens at `http://localhost:8080/`. Visit `/birthday/` for the birthday edition and `/work/edition/` for the work edition; `/` and `/work/` are the two front doors. There is no browser test suite: verify what a page shows by opening it and walking the relevant flows. The checks below cover the rest.
 
 ## Verifying changes
 
@@ -373,8 +373,8 @@ The embed is Tinylytics' one script for every site, `<script defer src="https://
 ## Cache behavior
 
 CloudFront in front of S3. `deploy.yml` stamps `Cache-Control: public, max-age=300`
-on HTML and invalidates `/*` on every deploy; CSS and JS carry `max-age=600` set
-by `deploy.sh`. Both stamp `text/plain; charset=utf-8` on the `.txt` files
+on HTML and `max-age=600` on CSS and JS, and invalidates `/*` on every deploy;
+`deploy.sh` does the same by hand. Both stamp `text/plain; charset=utf-8` on the `.txt` files
 (llms.txt carries UTF-8 dashes). There is no asset hashing. For deploys that couple JS and CSS in
 a way that would visibly break mid-rollout, manually bump the `?v=N` query on
 the affected `<link>`/`<script>`/`import` — `core.js` is imported from five

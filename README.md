@@ -1,6 +1,6 @@
 # yourversionnumber.com
 
-Birthday and work milestones expressed as version numbers, with 28 themes and shareable cards. Inspired by [Jamie Thingelstad's 2018 post](https://www.thingelstad.com/2018/02/24/your-version-number.html).
+Birthday and work milestones expressed as version numbers, with 29 themes and shareable cards. Inspired by [Jamie Thingelstad's 2018 post](https://www.thingelstad.com/2018/02/24/your-version-number.html).
 
 It is a static site with no server-side code. Every view, cards included, keeps all of its state in the URL; nothing is stored anywhere and no account exists.
 
@@ -58,7 +58,7 @@ https://yourversionnumber.com/work/edition/?theme=timesheet&card=Sara:2019-09-03
 
 ## Themes and implementation
 
-No framework, bundler, build step, or project dependencies. The two editions use parallel vanilla JavaScript modules and separate base stylesheets. They share core hooks, one theme manifest (`assets/themes.js`), and 28 standalone stylesheets (`assets/themes/`). The manifest and [theme gallery](https://yourversionnumber.com/themes/) are the current theme list.
+No framework, bundler, build step, or project dependencies. The two editions use parallel vanilla JavaScript modules and separate base stylesheets. They share core hooks, one theme manifest (`assets/themes.js`), and 29 standalone stylesheets (`assets/themes/`). The manifest and [theme gallery](https://yourversionnumber.com/themes/) are the current theme list.
 
 Themes style the display and card messages using CSS only. About and Edit dialogs use neutral app chrome. Each manifest entry contains `name`, `label`, `home`, `animate`, `chime`, `card`, and `blurb`. `home` is the product a theme belongs to; a theme is offered only in its own product's picker, gallery and composer (twenty birthday, nine work), though every stylesheet still renders if a URL names it. See [CONTRIBUTING.md](CONTRIBUTING.md) for the recipe and checks.
 
