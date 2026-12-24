@@ -133,8 +133,11 @@ Resources:
   # (no includeSubDomains: other hosts under the name are not this stack's to
   # promise for), no content-type guessing, and only the origin sent as a
   # referrer to other sites, since a page's query string holds names and
-  # dates. No frame rule and no CSP: the theme gallery frames the editions,
-  # and the pages carry an inline analytics shim.
+  # dates. Only the site itself may frame its pages (the theme gallery frames
+  # the editions), said both ways: frame-ancestors for today's browsers and
+  # X-Frame-Options for old ones. The policy says nothing else yet: the pages
+  # carry inline scripts and style attributes, so a script or style rule is
+  # its own change.
   SecurityHeaders:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     DeletionPolicy: Retain
@@ -142,7 +145,7 @@ Resources:
     Properties:
       ResponseHeadersPolicyConfig:
         Name: yourversionnumber-security-headers
-        Comment: HSTS, nosniff and referrer policy for yourversionnumber.com
+        Comment: HSTS, nosniff, referrer policy and same-site framing for yourversionnumber.com
         SecurityHeadersConfig:
           StrictTransportSecurity:
             AccessControlMaxAgeSec: 31536000
@@ -150,6 +153,12 @@ Resources:
             Preload: false
             Override: true
           ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: SAMEORIGIN
+            Override: true
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: "frame-ancestors 'self'"
             Override: true
           ReferrerPolicy:
             ReferrerPolicy: strict-origin-when-cross-origin
