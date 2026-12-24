@@ -114,6 +114,8 @@ Resources:
   # and the pages carry an inline analytics shim.
   SecurityHeaders:
     Type: AWS::CloudFront::ResponseHeadersPolicy
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       ResponseHeadersPolicyConfig:
         Name: yourversionnumber-security-headers
