@@ -32,9 +32,10 @@ jobs:
     steps:
       # The commit the validator passed, never whatever main has moved to
       # since. A run started by hand has no validated commit and takes main.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || 'main' }}
+          persist-credentials: false
 
       # An older validator run can finish, or be run again, after a newer
       # commit has shipped. Publishing it would roll the site back, so only
@@ -50,7 +51,7 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         if: steps.tip.outputs.current == 'true'
         with:
           role-to-assume: arn:aws:iam::999153317627:role/yvn-deploy
