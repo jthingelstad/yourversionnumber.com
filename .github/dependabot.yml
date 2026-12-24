@@ -1,0 +1,16 @@
+# Keeps the pinned actions current: monthly, one grouped PR. A version waits
+# 7 days after it is published before a PR offers it, time for a poisoned
+# release to be caught and pulled. The site has no packages of its own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
