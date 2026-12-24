@@ -36,7 +36,22 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || 'main' }}
 
+      # An older validator run can finish, or be run again, after a newer
+      # commit has shipped. Publishing it would roll the site back, so only
+      # main's current tip deploys; the newer commit's own run ships it.
+      - name: Check this is still main's tip
+        id: tip
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$(git rev-parse HEAD)" = "$tip" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main has moved to $tip; leaving this deploy to its run."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.tip.outputs.current == 'true'
         with:
           role-to-assume: arn:aws:iam::999153317627:role/yvn-deploy
           aws-region: us-east-1
@@ -44,6 +59,7 @@ jobs:
       # The bucket holds exactly what the repo ships and nothing else, so
       # --delete is safe: anything not in this checkout is not part of the site.
       - name: Sync to S3
+        if: steps.tip.outputs.current == 'true'
         run: |
           aws s3 sync . s3://yourversionnumber-com-site/ \
             --exclude ".git/*" \
@@ -59,6 +75,7 @@ jobs:
             --delete --only-show-errors
 
       - name: Set HTML cache headers
+        if: steps.tip.outputs.current == 'true'
         run: |
           aws s3 cp s3://yourversionnumber-com-site/ s3://yourversionnumber-com-site/ \
             --recursive --exclude "*" --include "*.html" \
@@ -70,6 +87,7 @@ jobs:
       # can be kept without stranding people on old files after a deploy.
       # REPLACE drops the content type, so each pass restates its own.
       - name: Set CSS and JS cache headers
+        if: steps.tip.outputs.current == 'true'
         run: |
           aws s3 cp s3://yourversionnumber-com-site/ s3://yourversionnumber-com-site/ \
             --recursive --exclude "*" --include "*.css" \
@@ -85,6 +103,7 @@ jobs:
       # llms.txt, humans.txt and robots.txt hold UTF-8 (dashes, quotes), and a
       # bare text/plain leaves the charset to the reader's guess.
       - name: Set text charset
+        if: steps.tip.outputs.current == 'true'
         run: |
           aws s3 cp s3://yourversionnumber-com-site/ s3://yourversionnumber-com-site/ \
             --recursive --exclude "*" --include "*.txt" \
@@ -92,6 +111,7 @@ jobs:
             --content-type "text/plain; charset=utf-8" --only-show-errors
 
       - name: Invalidate CloudFront
+        if: steps.tip.outputs.current == 'true'
         run: |
           aws cloudfront create-invalidation \
             --distribution-id EXHEH2YDGRSWL --paths "/*" \
