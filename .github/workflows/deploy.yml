@@ -1,7 +1,9 @@
 name: Deploy
 
 # Publishes the static site to S3 and invalidates CloudFront. Runs only after
-# the validator passes, so a broken theme never reaches production.
+# the validator passes on a push to main, so a broken theme never reaches
+# production. The validator also runs on pull requests; those runs never
+# deploy (a fork's branch can be called main too).
 on:
   workflow_run:
     workflows: ["Validate site"]
@@ -23,13 +25,16 @@ jobs:
   deploy:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The commit the validator passed, never whatever main has moved to
+      # since. A run started by hand has no validated commit and takes main.
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -43,7 +48,6 @@ jobs:
           aws s3 sync . s3://yourversionnumber-com-site/ \
             --exclude ".git/*" \
             --exclude ".github/*" \
-            --exclude "design_handoff_theme_refresh/*" \
             --exclude "infra/*" \
             --exclude "*.md" \
             --exclude "*.mjs" \
@@ -61,6 +65,22 @@ jobs:
             --metadata-directive REPLACE \
             --cache-control "public, max-age=300" \
             --content-type "text/html; charset=utf-8" --only-show-errors
+
+      # Filenames carry no content hash, so ten minutes is the most CSS and JS
+      # can be kept without stranding people on old files after a deploy.
+      # REPLACE drops the content type, so each pass restates its own.
+      - name: Set CSS and JS cache headers
+        run: |
+          aws s3 cp s3://yourversionnumber-com-site/ s3://yourversionnumber-com-site/ \
+            --recursive --exclude "*" --include "*.css" \
+            --metadata-directive REPLACE \
+            --cache-control "public, max-age=600" \
+            --content-type "text/css" --only-show-errors
+          aws s3 cp s3://yourversionnumber-com-site/ s3://yourversionnumber-com-site/ \
+            --recursive --exclude "*" --include "*.js" \
+            --metadata-directive REPLACE \
+            --cache-control "public, max-age=600" \
+            --content-type "text/javascript" --only-show-errors
 
       # llms.txt, humans.txt and robots.txt hold UTF-8 (dashes, quotes), and a
       # bare text/plain leaves the charset to the reader's guess.
