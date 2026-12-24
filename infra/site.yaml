@@ -106,6 +106,30 @@ Resources:
           return request;
         }
 
+  # The headers every response carries. HTTPS only from the first visit on
+  # (no includeSubDomains: other hosts under the name are not this stack's to
+  # promise for), no content-type guessing, and only the origin sent as a
+  # referrer to other sites, since a page's query string holds names and
+  # dates. No frame rule and no CSP: the theme gallery frames the editions,
+  # and the pages carry an inline analytics shim.
+  SecurityHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: yourversionnumber-security-headers
+        Comment: HSTS, nosniff and referrer policy for yourversionnumber.com
+        SecurityHeadersConfig:
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: false
+            Preload: false
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+
   Distribution:
     Type: AWS::CloudFront::Distribution
     DeletionPolicy: Retain
@@ -138,6 +162,7 @@ Resources:
           Compress: true
           # Managed-CachingOptimized.
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref SecurityHeaders
           FunctionAssociations:
             - EventType: viewer-request
               FunctionARN: !GetAtt IndexRewrite.FunctionARN

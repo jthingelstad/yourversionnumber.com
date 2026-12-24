@@ -387,7 +387,9 @@ reach for build tooling to automate this.
 Every AWS piece of the site is in one CloudFormation stack,
 `yourversionnumber-site`, from `infra/site.yaml`: the bucket and its policy,
 the origin access control, the `yvn-index-rewrite` function, the CloudFront
-distribution, the access log (group, source, destination, delivery) and the
+distribution and its response headers (HSTS, `nosniff` and a referrer policy;
+no frame rule or CSP, since the gallery frames the editions and the pages
+carry an inline shim), the access log (group, source, destination, delivery) and the
 `yvn-deploy` role CI assumes. They were made by hand in September and October
 2026 and imported into the stack on 2026-11-02 with no change to how the site
 is served. Every resource is `Retain`, so deleting the stack leaves the site
