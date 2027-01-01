@@ -105,8 +105,8 @@ function paint(ticking) {
     says.append('You’re on ', strong(text), ` — ${v.patch} ${v.patch === 1 ? 'day' : 'days'} of small improvements since your last birthday.`);
     go.textContent = 'Make this my page';
   } else {
-    says.append('A worked example: someone 52 years and 113 days old is on ', strong(text),
-      '. The day they turn 53 they ship 5.3.0 — a minor bump, backwards compatible.');
+    says.append('For example, someone who is 52 years and 113 days old is on ', strong(text),
+      '. The day they turn 53 they ship 5.3.0, a minor release.');
     go.textContent = 'Read my number';
   }
 
