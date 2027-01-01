@@ -471,7 +471,7 @@ function openIntro() {
         <li><b></b> ${v.minor === 1 ? 'year' : 'years'} into that decade</li>
         <li><b></b> ${v.patch === 1 ? 'day' : 'days'} since the birthday</li>
       </ul>
-      <p>Tomorrow the last number goes up by one. That is the whole idea.</p>
+      <p>Tomorrow the last number goes up by one.</p>
       <div class="first-visit__actions">
         <button class="first-visit__go" type="button" autofocus>Got it</button>
         <a class="first-visit__more" href="/" target="_blank" rel="noopener">What is this? (opens a new tab)</a>
